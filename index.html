@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>С Днём Рождения 🌸</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blush:    #f2c4ce;
+      --rose:     #d9718a;
+      --deep:     #a3405a;
+      --petal:    #fde8ef;
+      --cream:    #fff8f9;
+      --text:     #5c2a3a;
+      --gold:     #e8b4a0;
+    }
+
+    body {
+      background: var(--cream);
+      font-family: 'Playfair Display', serif;
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Falling petals canvas (fixed, behind everything) ── */
+    .petal-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Emoji flowers floating on background ── */
+    .bg-flowers {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .bg-flower {
+      position: absolute;
+      font-size: 1.5rem;
+      opacity: 0;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+      10%  { opacity: .22; }
+      90%  { opacity: .22; }
+      100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* ── Hero ── */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 70% at 50% 40%, #fde8ef 0%, var(--cream) 100%);
+      z-index: -1;
+    }
+
+    .heart-big {
+      font-size: clamp(3rem, 8vw, 5.5rem);
+      animation: heartbeat 1.6s ease-in-out infinite;
+      display: block;
+      margin-bottom: 1.4rem;
+      filter: drop-shadow(0 0 18px #f4a0b5aa);
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      14%       { transform: scale(1.18); }
+      28%       { transform: scale(1); }
+      42%       { transform: scale(1.12); }
+      56%       { transform: scale(1); }
+    }
+
+    .title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 7vw, 4.2rem);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: .01em;
+      color: var(--deep);
+      text-shadow: 0 2px 16px #f2c4ce88;
+      margin-bottom: 2.4rem;
+    }
+
+    .divider {
+      width: 80px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--rose), transparent);
+      margin: 0 auto 2.4rem;
+    }
+
+    .btn-gift {
+      display: inline-flex;
+      align-items: center;
+      background: linear-gradient(135deg, var(--rose) 0%, var(--deep) 100%);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: .85rem 2.2rem;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      font-weight: 400;
+      letter-spacing: .06em;
+      cursor: pointer;
+      box-shadow: 0 6px 28px #d9718a55;
+      transition: transform .18s, box-shadow .18s;
+    }
+    .btn-gift:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 12px 36px #d9718a66;
+    }
+    .btn-gift:active { transform: translateY(0) scale(.98); }
+
+    /* ── Modal overlay ── */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(90, 30, 50, .45);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .35s;
+    }
+    .overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: var(--cream);
+      border-radius: 28px;
+      padding: 3rem 2.6rem 2.6rem;
+      max-width: 420px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 24px 80px #a3405a44;
+      transform: translateY(30px) scale(.96);
+      transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+      position: relative;
+      z-index: 102;
+    }
+    .overlay.open .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1.2rem;
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      color: var(--rose);
+      cursor: pointer;
+      line-height: 1;
+      transition: transform .15s;
+      font-family: 'Playfair Display', serif;
+    }
+    .modal-close:hover { transform: scale(1.25) rotate(10deg); }
+
+    .modal-hearts {
+      font-size: 2rem;
+      display: flex;
+      justify-content: center;
+      gap: .4rem;
+      margin-bottom: 1.4rem;
+      animation: float 2.8s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-6px); }
+    }
+
+    .modal-from {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.5rem, 5vw, 2.2rem);
+      font-style: italic;
+      color: var(--deep);
+      text-decoration: none;
+      display: inline-block;
+      position: relative;
+      transition: color .2s;
+      margin-bottom: .3rem;
+    }
+    .modal-from::after {
+      content: '';
+      position: absolute;
+      left: 0; bottom: -3px;
+      width: 100%; height: 1.5px;
+      background: var(--rose);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .3s;
+    }
+    .modal-from:hover { color: var(--rose); }
+    .modal-from:hover::after { transform: scaleX(1); }
+
+    .modal-timecode {
+      margin-top: 1.4rem;
+      font-size: .92rem;
+      letter-spacing: .08em;
+      color: var(--gold);
+      font-weight: 400;
+      font-family: 'Playfair Display', serif;
+    }
+    .modal-timecode span {
+      display: inline-block;
+      background: var(--blush);
+      border-radius: 8px;
+      padding: .3rem .85rem;
+      color: var(--rose);
+      font-weight: 600;
+      font-size: 1rem;
+      letter-spacing: .12em;
+      margin-top: .4rem;
+      font-family: 'Playfair Display', serif;
+    }
+
+    .modal-note {
+      margin-top: 1rem;
+      font-size: .8rem;
+      color: #c08090;
+      font-style: italic;
+      font-family: 'Playfair Display', serif;
+    }
+
+    /* ── Modal petals canvas ── */
+    .modal-petals {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 101;
+      display: none;
+    }
+
+    /* ── Music button ── */
+    .music-btn {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 200;
+      background: var(--blush);
+      border: none;
+      border-radius: 50%;
+      width: 52px;
+      height: 52px;
+      cursor: pointer;
+      box-shadow: 0 4px 18px #f2c4ce99;
+      transition: transform .2s, box-shadow .2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .music-btn svg {
+      width: 22px;
+      height: 22px;
+      fill: var(--rose);
+      display: block;
+    }
+    .music-btn:hover { transform: scale(1.12); box-shadow: 0 8px 24px #f2c4ceaa; }
+    .music-btn.paused { opacity: .75; }
+  </style>
+</head>
+<body>
+
+<!-- Background music -->
+<audio id="bgMusic" loop>
+  <source src="Wave To Earth Bad.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Floating emoji flowers on background -->
+<div class="bg-flowers" id="bgFlowers"></div>
+
+<canvas class="petal-canvas" id="petals"></canvas>
+
+<section class="hero">
+  <span class="heart-big">💖</span>
+  <h1 class="title">С&nbsp;Днём&nbsp;Рождения!</h1>
+  <div class="divider"></div>
+  <button class="btn-gift" onclick="openModal()">Получить послание</button>
+</section>
+
+<!-- Modal -->
+<div class="overlay" id="overlay" onclick="closeOnOverlay(event)">
+  <canvas class="modal-petals" id="modalPetals"></canvas>
+    <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()" aria-label="Закрыть">✕</button>
+    <div class="modal-hearts">🌸 💝 🌸</div>
+    <a class="modal-from"
+       href="https://raw.kinogo.mu/19388--s-ljubovju-rozi.html"
+       target="_blank"
+       rel="noopener">С Любовью, Рози</a>
+    <div class="modal-timecode">
+      найди этот момент<br>
+      <span>1:25:48 – 1:26:09</span>
+    </div>
+    <p class="modal-note">нажми на надпись, чтобы открыть фильм ✨</p>
+  </div>
+</div>
+
+<script>
+  /* ── Music ── */
+  const music = document.getElementById('bgMusic');
+  music.volume = 0.5;
+  let musicPlaying = false;
+
+  const iconNote = '<path d="M9 3v11.55A4 4 0 1 0 11 18V7h6V3z"/>';
+  const iconMute = '<path d="M9 3v11.55A4 4 0 1 0 11 18V7h6V3z"/><line x1="2" y1="2" x2="22" y2="22" stroke="var(--rose)" stroke-width="2"/>';
+
+  function toggleMusic() {
+    const icon = document.getElementById('musicIcon');
+    if (musicPlaying) {
+      music.pause();
+      musicPlaying = false;
+      icon.innerHTML = '<path d="M9 3v11.55A4 4 0 1 0 11 18V7h6V3z"/><line x1="3" y1="3" x2="21" y2="21" stroke="var(--rose)" stroke-width="2.5" stroke-linecap="round"/>';
+      document.getElementById('musicBtn').classList.add('paused');
+    } else {
+      music.play().catch(() => {});
+      musicPlaying = true;
+      icon.innerHTML = iconNote;
+      document.getElementById('musicBtn').classList.remove('paused');
+    }
+  }
+
+  /* ── Modal ── */
+  function openModal() {
+    document.getElementById('overlay').classList.add('open');
+  }
+  function closeModal() {
+    document.getElementById('overlay').classList.remove('open');
+  }
+  function closeOnOverlay(e) {
+    if (e.target === document.getElementById('overlay')) closeModal();
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  /* ── Floating emoji flowers ── */
+  const EMOJIS = ['🌸','🌷','🌹','🌺','💐','🌸','🌸','🌷'];
+  const container = document.getElementById('bgFlowers');
+  for (let i = 0; i < 18; i++) {
+    const el = document.createElement('div');
+    el.className = 'bg-flower';
+    el.textContent = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+    el.style.left = (Math.random() * 100) + 'vw';
+    el.style.fontSize = (1.1 + Math.random() * 1.4) + 'rem';
+    const dur = 8 + Math.random() * 10;
+    el.style.animationDuration = dur + 's';
+    el.style.animationDelay = -(Math.random() * dur) + 's';
+    container.appendChild(el);
+  }
+
+  /* ── Petal canvas ── */
+  const canvas = document.getElementById('petals');
+  const ctx = canvas.getContext('2d');
+  const COLORS = ['#f2c4ce','#fbd0dc','#f8aec0','#e8b4c8','#fce4ec'];
+  const petals = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  class Petal {
+    constructor() { this.reset(true); }
+    reset(init) {
+      this.x    = Math.random() * canvas.width;
+      this.y    = init ? Math.random() * -canvas.height : -20;
+      this.r    = 4 + Math.random() * 6;
+      this.vx   = (Math.random() - .5) * .8;
+      this.vy   = .6 + Math.random() * 1.0;
+      this.rot  = Math.random() * Math.PI * 2;
+      this.vrot = (Math.random() - .5) * .04;
+      this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+      this.alpha = .55 + Math.random() * .35;
+    }
+    draw() {
+      ctx.save();
+      ctx.globalAlpha = this.alpha;
+      ctx.translate(this.x, this.y);
+      ctx.rotate(this.rot);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, this.r, this.r * .55, 0, 0, Math.PI * 2);
+      ctx.fillStyle = this.color;
+      ctx.fill();
+      ctx.restore();
+    }
+    update() {
+      this.x   += this.vx;
+      this.y   += this.vy;
+      this.rot += this.vrot;
+      if (this.y > canvas.height + 20) this.reset(false);
+    }
+  }
+
+  for (let i = 0; i < 55; i++) petals.push(new Petal());
+
+  function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    petals.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  /* ── Modal petals canvas ── */
+  const mCanvas = document.getElementById('modalPetals');
+  const mCtx = mCanvas.getContext('2d');
+  const mPetals = [];
+  let mRunning = false;
+
+  function resizeM() {
+    mCanvas.width = window.innerWidth;
+    mCanvas.height = window.innerHeight;
+  }
+  resizeM();
+  window.addEventListener('resize', resizeM);
+
+  class MPetal {
+    constructor() { this.reset(true); }
+    reset(init) {
+      this.x    = Math.random() * mCanvas.width;
+      this.y    = init ? Math.random() * mCanvas.height : -20;
+      this.r    = 3 + Math.random() * 5;
+      this.vx   = (Math.random() - .5) * .7;
+      this.vy   = .5 + Math.random() * .9;
+      this.rot  = Math.random() * Math.PI * 2;
+      this.vrot = (Math.random() - .5) * .04;
+      this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+      this.alpha = .5 + Math.random() * .4;
+    }
+    draw() {
+      mCtx.save();
+      mCtx.globalAlpha = this.alpha;
+      mCtx.translate(this.x, this.y);
+      mCtx.rotate(this.rot);
+      mCtx.beginPath();
+      mCtx.ellipse(0, 0, this.r, this.r * .55, 0, 0, Math.PI * 2);
+      mCtx.fillStyle = this.color;
+      mCtx.fill();
+      mCtx.restore();
+    }
+    update() {
+      this.x   += this.vx;
+      this.y   += this.vy;
+      this.rot += this.vrot;
+      if (this.y > mCanvas.height + 20) this.reset(false);
+    }
+  }
+
+  for (let i = 0; i < 40; i++) mPetals.push(new MPetal());
+
+  function mLoop() {
+    if (!mRunning) return;
+    mCtx.clearRect(0, 0, mCanvas.width, mCanvas.height);
+    mPetals.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(mLoop);
+  }
+
+  const _origOpen = openModal;
+  openModal = function() {
+    _origOpen();
+    mCanvas.style.display = 'block';
+    mRunning = true;
+    mLoop();
+  };
+  const _origClose = closeModal;
+  closeModal = function() {
+    _origClose();
+    mRunning = false;
+    mCtx.clearRect(0, 0, mCanvas.width, mCanvas.height);
+    mCanvas.style.display = 'none';
+  };
+</script>
+
+<button class="music-btn" id="musicBtn" onclick="toggleMusic()" title="Музыка"><svg id="musicIcon" viewBox="0 0 24 24"><path d="M9 3v11.55A4 4 0 1 0 11 18V7h6V3z"/></svg></button>
+</body>
+</html>
